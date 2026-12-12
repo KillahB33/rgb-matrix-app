@@ -2,7 +2,7 @@
 # They are provided by a third-party and are governed by
 # separate terms of service, privacy policy, and support
 # documentation.
-name: Dependabot auto-merge
+name: Auto-merge
 on: pull_request
 
 permissions:
@@ -12,7 +12,7 @@ permissions:
 jobs:
   dependabot:
     runs-on: ubuntu-latest
-    if: github.actor == 'dependabot[bot]'
+    if: github.actor == 'dependabot[bot]' || github.actor == 'K1llahB33'
     steps:
       - name: Enable auto-merge
         run: gh pr merge --auto --merge "$PR_URL"
