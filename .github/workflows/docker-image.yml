@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [ "main" ]
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
 
   build:
@@ -19,6 +23,7 @@ jobs:
     - name: Login to GitHub Container Registry
       run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
     - name: Push Docker image
+      if: github.event_name == 'push'
       run: |
         docker push ghcr.io/killahb33/rgb-matrix-app:latest
         docker push ghcr.io/killahb33/rgb-matrix-app:$(date +%Y%m%d)
