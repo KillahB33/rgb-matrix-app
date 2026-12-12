@@ -1,4 +1,4 @@
-FROM node:20.20.0-bookworm-slim
+FROM node:24-bookworm-slim
 USER root
 
 ADD . /app
