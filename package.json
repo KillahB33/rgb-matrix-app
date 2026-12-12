@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@babel/runtime": "7.13.8",
-    "typescript": "4.1.3"
+    "typescript": "7.0.2"
   },
   "scripts": {
     "start": "concurrently \"react-scripts start\" \"node src/Server.js\"",
