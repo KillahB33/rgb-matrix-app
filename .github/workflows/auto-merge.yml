@@ -12,7 +12,7 @@ permissions:
 jobs:
   dependabot:
     runs-on: ubuntu-latest
-    if: github.actor == 'dependabot[bot]' || github.actor == 'K1llahB33'
+    if: github.actor == 'dependabot[bot]' || github.actor == 'KillahB33'
     steps:
       - name: Enable auto-merge
         run: gh pr merge --auto --merge "$PR_URL"
