@@ -13,6 +13,8 @@ const sharp = require('sharp');
 
 require('dotenv').config();
 
+fs.mkdirSync('./public/images/temp/cropped', { recursive: true });
+
 const storage = multer.diskStorage({
    destination: function (req, file, callback) {
 	   callback(null, './public/images/temp/');
@@ -196,7 +198,7 @@ app.get('/health', (req, res) => {
 });
 
 //pre-flight requests
-app.options('*', function(req, res) {
+app.options(/.*/, function(req, res) {
 	res.sendStatus(200);
 });
 
