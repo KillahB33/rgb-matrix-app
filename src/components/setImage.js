@@ -1,5 +1,6 @@
 const axios = require("axios");
 const qs = require('qs');
+const API_BASE_URL = import.meta.env.VITE_HOST_URL || 'http://localhost:3030';
 
 const SetImage=(img)=>{
     //const formData = new FormData();
@@ -10,7 +11,7 @@ const SetImage=(img)=>{
     
     var config = {
         method: 'post',
-        url: 'http://'+process.env.REACT_APP_HOSTIP+':3030/setImage',
+        url: `${API_BASE_URL}/setImage`,
         headers: { 
           'Content-Type': 'application/x-www-form-urlencoded'
         },

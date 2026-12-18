@@ -1,9 +1,9 @@
 import React, { useState } from "react";
+import axios from "axios";
 import ImageCropper from './ImageCropper';
 import '../App.css';
 import { atom, useAtom } from 'jotai'
-
-const axios = require("axios");
+const API_BASE_URL = import.meta.env.VITE_HOST_URL || 'http://localhost:3030';
 export const configAtom = atom(
     // default crop config
     {
@@ -43,7 +43,7 @@ function UploadImage() {
                 'content-type': 'multipart/form-data'
             }
         };
-        axios.post("http://"+process.env.REACT_APP_HOSTIP+":3030/upload", formData, config)
+        axios.post(`${API_BASE_URL}/upload`, formData, config)
             .then((response) => {
                 alert("The file is successfully uploaded");
             }

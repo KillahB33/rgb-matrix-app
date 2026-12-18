@@ -202,6 +202,17 @@ app.options(/.*/, function(req, res) {
 	res.sendStatus(200);
 });
 
+app.get('/images', (req, res, next) => {
+  fs.readdir('./public/images', (err, files) => {
+    if (err) return next(err);
+    res.json(
+      files
+        .filter((name) => /\.(png|jpe?g|svg|gif)$/i.test(name))
+        .map((name) => `images/${name}`)
+    );
+  });
+});
+
 server.listen(port, (err) => {
 	if (err) {
 		throw err;
