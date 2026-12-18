@@ -1,10 +1,18 @@
 import './App.css';
-import images from './components/imageList';
 import UploadImage from './components/uploadImage';
-const axios = require("axios");
-const qs = require('qs');
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import qs from 'qs';
+const API_BASE_URL = import.meta.env.VITE_HOST_URL || 'http://localhost:3030';
 
 function App() {
+  const [images, setImages] = useState([]);
+
+  useEffect(() => {
+    axios.get(`${API_BASE_URL}/images`)
+      .then(({ data }) => setImages(data))
+      .catch((error) => console.error('Failed to load images', error));
+  }, []);
 
   const imageClick = (img) => {
     console.log('You clicked ' + img);
@@ -14,7 +22,7 @@ function App() {
     
     var config = {
         method: 'post',
-        url: "http://"+process.env.REACT_APP_HOSTIP+":3030/setImage",
+        url: `${API_BASE_URL}/setImage`,
         headers: { 
           'Content-Type': 'application/x-www-form-urlencoded'
         },
@@ -37,7 +45,7 @@ function App() {
 
     var config = {
         method: 'post',
-        url: "http://"+process.env.REACT_APP_HOSTIP+":3030/deleteImage",
+        url: `${API_BASE_URL}/deleteImage`,
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded'
         },
@@ -60,7 +68,7 @@ function App() {
 
     var config = {
         method: 'post',
-        url: "http://"+process.env.REACT_APP_HOSTIP+":3030/endStream",
+        url: `${API_BASE_URL}/endStream`,
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded'
         },
@@ -80,7 +88,7 @@ function App() {
     <div className="App">
       <header className="App-header">
         RGB Matrix Image App
-        <text className="stop-stream" onClick={() => endStream()}>&times;Stop Image Stream&times;</text>
+        <button type="button" className="stop-stream" onClick={endStream}>&times;Stop Image Stream&times;</button>
       </header>
       <div className="grid">
       {images.map((img, index) => (

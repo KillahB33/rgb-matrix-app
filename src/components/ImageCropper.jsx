@@ -6,9 +6,7 @@ import "./ImageCropper.css";
 import { useAtom } from 'jotai';
 import { configAtom } from './uploadImage';
 
-function ImageCropper(props) {
-
-  const { imageToCrop, onImageCropped } = props;
+function ImageCropper({ imageToCrop, onImageCropped = () => {} }) {
 
   const [cropConfig, setCropConfig] = useAtom(configAtom); 
 
@@ -87,9 +85,5 @@ function ImageCropper(props) {
     </div>
   );
 }
-
-ImageCropper.defaultProps = {
-  onImageCropped: () => {}
-};
 
 export default ImageCropper;
