@@ -1,0 +1,49 @@
+name: PR test and auto-merge
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Build the Docker image
+      run: docker build . --tag rgb-matrix-app:test
+    - name: Smoke test
+      run: |
+        docker run --detach --name smoke --publish 3030:3030 --publish 3000:3000 rgb-matrix-app:test
+        for attempt in {1..30}; do
+          if curl --fail --silent http://localhost:3030/health >/dev/null \
+            && curl --fail --silent http://localhost:3000/ >/dev/null; then
+            exit 0
+          fi
+          sleep 2
+        done
+        docker logs smoke
+        exit 1
+
+  merge:
+    needs: test
+    if: >-
+      !github.event.pull_request.draft &&
+      (github.event.pull_request.user.login == 'dependabot[bot]' ||
+       github.event.pull_request.user.login == 'KillahB33')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+    - name: Merge the tested commit
+      run: gh pr merge "${{ github.event.pull_request.number }}" --merge --match-head-commit "${{ github.event.pull_request.head.sha }}"
+    - name: Start publish on main
+      run: gh workflow run publish.yml --ref main
