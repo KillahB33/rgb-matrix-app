@@ -1,0 +1,36 @@
+name: Publish Docker image
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/killahb33/rgb-matrix-app
+    steps:
+    - uses: actions/checkout@v7
+    - name: Login to GHCR
+      run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+    - name: Build, test and push
+      run: |
+        DATE_TAG=$(date +%Y%m%d)
+        docker build . --tag "$IMAGE:latest" --tag "$IMAGE:$DATE_TAG"
+        docker run --detach --name smoke --publish 3030:3030 --publish 3000:3000 "$IMAGE:latest"
+        for attempt in {1..30}; do
+          if curl -fs http://localhost:3030/health >/dev/null && curl -fs http://localhost:3000/ >/dev/null; then
+            docker push "$IMAGE:latest"
+            docker push "$IMAGE:$DATE_TAG"
+            exit 0
+          fi
+          sleep 2
+        done
+        docker logs smoke
+        exit 1
